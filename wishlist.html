@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wishlist | CampusMarket</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-page="wishlist">
+
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">CM</span>
+    <span>Campus<span class="brand-accent">Market</span>
+      <small>JOOUST Student Marketplace</small>
+    </span>
+  </a>
+
+  <button class="menu-toggle" id="menuToggle">☰</button>
+
+  <nav class="main-nav" id="mainNav">
+    <a href="index.html">Marketplace</a>
+    <a href="sell.html">Sell an Item</a>
+    <a class="active" href="wishlist.html">
+      Wishlist <span class="nav-count" id="wishlistCount">0</span>
+    </a>
+  </nav>
+</header>
+
+<main class="container">
+
+  <div class="page-intro">
+    <p class="eyebrow">SAVED FOR LATER</p>
+    <h1>Your wishlist</h1>
+    <p class="muted">Items you have saved while browsing.</p>
+  </div>
+
+  <section class="product-grid" id="wishlistGrid"></section>
+
+  <div class="empty-state hidden" id="wishlistEmpty">
+    <div>♡</div>
+    <h3>Your wishlist is empty</h3>
+    <p>Save items you like and they will appear here.</p>
+    <a class="button button-primary" href="index.html">
+      Explore items
+    </a>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>CampusMarket · ICB 3215 Group 8 Project</p>
+  </div>
+</footer>
+
+</body>
+</html>
