@@ -1,0 +1,83 @@
+
+[
+  {
+    "id": "item-101",
+    "name": "Scientific Calculator",
+    "category": "Electronics",
+    "price": 850,
+    "description": "Casio scientific calculator in good working condition.",
+    "seller": "Brian",
+    "phone": "0712345678",
+    "icon": "🧮"
+  },
+  {
+    "id": "item-102",
+    "name": "Introduction to Programming",
+    "category": "Books & Notes",
+    "price": 600,
+    "description": "Programming textbook with clean pages.",
+    "seller": "Achieng",
+    "phone": "0723456789",
+    "icon": "📚"
+  },
+  {
+    "id": "item-103",
+    "name": "Study Desk",
+    "category": "Furniture",
+    "price": 2500,
+    "description": "Compact study desk suitable for a hostel room.",
+    "seller": "Kevin",
+    "phone": "0734567890",
+    "icon": "🪑"
+  },
+  {
+    "id": "item-104",
+    "name": "Wireless Headphones",
+    "category": "Electronics",
+    "price": 1800,
+    "description": "Wireless headphones with clear sound.",
+    "seller": "Faith",
+    "phone": "0745678901",
+    "icon": "🎧"
+  },
+  {
+    "id": "item-105",
+    "name": "Hostel Floor Mat",
+    "category": "Hostel Essentials",
+    "price": 450,
+    "description": "Clean floor mat, gently used.",
+    "seller": "Mary",
+    "phone": "0756789012",
+    "icon": "🧺"
+  },
+  {
+    "id": "item-106",
+    "name": "Men's Hoodie",
+    "category": "Clothing",
+    "price": 900,
+    "description": "Warm medium-size hoodie in good condition.",
+    "seller": "Peter",
+    "phone": "0767890123",
+    "icon": "👕"
+  },
+  {
+    "id": "item-107",
+    "name": "USB Flash Drive 32GB",
+    "category": "Electronics",
+    "price": 500,
+    "description": "32GB USB flash drive.",
+    "seller": "Lydia",
+    "phone": "0701234567",
+    "icon": "💾"
+  },
+  {
+    "id": "item-108",
+    "name": "Economics Revision Notes",
+    "category": "Books & Notes",
+    "price": 300,
+    "description": "Organised revision notes for introductory economics.",
+    "seller": "Sam",
+    "phone": "0791234567",
+    "icon": "📝"
+  }
+]
