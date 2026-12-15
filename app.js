@@ -1,39 +1,38 @@
 
 // CAMPUSMARKET - ICB 3215 GROUP 8
 
-// Local storage keys
+// 1. Local storage keys
 const STORAGE_KEYS = {
   listings: "campusMarket_userListings",
   wishlist: "campusMarket_wishlist"
 };
 
-// Read saved data from localStorage
-const readStorage = (key, fallback = []) => {
+// 2. Read saved information
+function readStorage(key) {
   try {
-    const value = JSON.parse(localStorage.getItem(key));
-    return Array.isArray(value) ? value : fallback;
-  } catch (error) {
-    console.warn("Could not read saved data:", error);
-    return fallback;
-  }
-};
-
-// Save data in localStorage
-const saveStorage = (key, value) => {
-  localStorage.setItem(key, JSON.stringify(value));
-};
-
-// Update wishlist counter
-function updateWishlistCount() {
-  const count = readStorage(STORAGE_KEYS.wishlist).length;
-  const badge = document.getElementById("wishlistCount");
-
-  if (badge) {
-    badge.textContent = count;
+    const data = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
   }
 }
 
-// Mobile navigation
+// 3. Save information
+function saveStorage(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+// 4. Update wishlist counter
+function updateWishlistCount() {
+  const badge = document.getElementById("wishlistCount");
+
+  if (badge) {
+    badge.textContent =
+      readStorage(STORAGE_KEYS.wishlist).length;
+  }
+}
+
+// 5. Mobile navigation
 function setupNavigation() {
   const toggle = document.getElementById("menuToggle");
   const nav = document.getElementById("mainNav");
@@ -45,41 +44,51 @@ function setupNavigation() {
   }
 }
 
-// Format price
+// 6. Format Kenyan currency
 function money(amount) {
-  return `KSh ${Number(amount).toLocaleString("en-KE")}`;
+  return "KSh " + Number(amount).toLocaleString("en-KE");
 }
 
-// Protect displayed text from HTML injection
+// 7. Protect text displayed on the website
 function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, character => ({
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#039;"
-  })[character]);
+  })[char]);
 }
 
-// Load JSON products using fetch()
+// 8. Load products from data.json
 async function loadAllItems() {
-  const response = await fetch("data.json");
+  const response = await fetch(
+    new URL("./data.json", document.baseURI),
+    { cache: "no-store" }
+  );
 
   if (!response.ok) {
-    throw new Error("Could not load data.json");
+    throw new Error(
+      `data.json could not be loaded. HTTP ${response.status}`
+    );
   }
 
   const originalItems = await response.json();
+
+  if (!Array.isArray(originalItems)) {
+    throw new Error("data.json must contain a JSON array.");
+  }
+
   const userItems = readStorage(STORAGE_KEYS.listings);
 
   return [...userItems, ...originalItems];
 }
 
-// Generate a product card
+// 9. Create product cards
 function itemCard(item, wishlist) {
   const saved = wishlist.includes(item.id);
-  const icon = item.icon || "🛍️";
-  const phone = String(item.phone || "").replace(/[^0-9+]/g, "");
+  const phone = String(item.phone || "")
+    .replace(/[^0-9+]/g, "");
 
   return `
     <article class="product-card">
@@ -90,7 +99,7 @@ function itemCard(item, wishlist) {
           ${escapeHTML(item.category)}
         </span>
 
-        <span>${escapeHTML(icon)}</span>
+        <span>${escapeHTML(item.icon || "🛍️")}</span>
 
         <button
           class="heart-button ${saved ? "saved" : ""}"
@@ -118,7 +127,7 @@ function itemCard(item, wishlist) {
           </span>
 
           <span class="seller-name">
-            By ${escapeHTML(item.seller)}
+            By ${escapeHTML(item.seller || "Seller")}
           </span>
 
         </div>
@@ -136,44 +145,35 @@ function itemCard(item, wishlist) {
   `;
 }
 
-// Add and remove wishlist items
+// 10. Wishlist buttons
 function attachWishlistButtons(container, onChange) {
+  container.querySelectorAll("[data-wishlist]")
+    .forEach(button => {
 
-  container.querySelectorAll("[data-wishlist]").forEach(button => {
+      button.addEventListener("click", () => {
+        const id = button.dataset.wishlist;
 
-    button.addEventListener("click", () => {
+        let wishlist = readStorage(STORAGE_KEYS.wishlist);
 
-      const id = button.dataset.wishlist;
+        if (wishlist.includes(id)) {
+          wishlist = wishlist.filter(
+            savedId => savedId !== id
+          );
+        } else {
+          wishlist.push(id);
+        }
 
-      let wishlist = readStorage(STORAGE_KEYS.wishlist);
+        saveStorage(STORAGE_KEYS.wishlist, wishlist);
 
-      if (wishlist.includes(id)) {
-
-        wishlist = wishlist.filter(
-          savedId => savedId !== id
-        );
-
-      } else {
-
-        wishlist.push(id);
-
-      }
-
-      saveStorage(STORAGE_KEYS.wishlist, wishlist);
-
-      updateWishlistCount();
-
-      onChange();
+        updateWishlistCount();
+        onChange();
+      });
 
     });
-
-  });
-
 }
 
-// Marketplace functionality
+// 11. Main marketplace
 async function initMarketplace() {
-
   const grid = document.getElementById("productGrid");
   const empty = document.getElementById("emptyState");
   const total = document.getElementById("resultTotal");
@@ -181,27 +181,27 @@ async function initMarketplace() {
   const search = document.getElementById("searchInput");
   const category = document.getElementById("categoryFilter");
   const price = document.getElementById("priceFilter");
+  const clear = document.getElementById("clearFilters");
+
+  if (!grid || !search || !category || !price) return;
 
   let allItems = [];
 
   try {
-
     allItems = await loadAllItems();
 
   } catch (error) {
+    grid.innerHTML = `
+      <p>Items could not be loaded.</p>
+      <p>${escapeHTML(error.message)}</p>
+      <p>Check that data.json contains valid JSON.</p>
+    `;
 
-    grid.innerHTML =
-      "<p>Items could not be loaded. Start a local web server.</p>";
-
-    console.error(error);
-
+    console.error("Marketplace loading error:", error);
     return;
-
   }
 
-  // Display filtered products
   function render() {
-
     const term = search.value.trim().toLowerCase();
 
     const selectedCategory = category.value;
@@ -212,84 +212,79 @@ async function initMarketplace() {
 
     const filtered = allItems.filter(item => {
 
-      const matchesText =
+      const text =
         `${item.name} ${item.description} ${item.category}`
-          .toLowerCase()
-          .includes(term);
+          .toLowerCase();
+
+      const matchesText = text.includes(term);
 
       const matchesCategory =
         selectedCategory === "all" ||
         item.category === selectedCategory;
 
-      return matchesText &&
-        matchesCategory &&
+      const matchesPrice =
         Number(item.price) <= maxPrice;
 
+      return matchesText &&
+        matchesCategory &&
+        matchesPrice;
     });
 
     const wishlist = readStorage(STORAGE_KEYS.wishlist);
 
-    // Update DOM
     grid.innerHTML = filtered
       .map(item => itemCard(item, wishlist))
       .join("");
 
-    total.textContent =
-      `${filtered.length} item${filtered.length === 1 ? "" : "s"} found`;
+    if (total) {
+      total.textContent =
+        `${filtered.length} items found`;
+    }
 
-    empty.classList.toggle(
-      "hidden",
-      filtered.length !== 0
-    );
+    if (empty) {
+      empty.classList.toggle(
+        "hidden",
+        filtered.length !== 0
+      );
+    }
 
     attachWishlistButtons(grid, render);
-
   }
 
-  // Search and filter events
-  [search, category, price].forEach(control => {
-    control.addEventListener("input", render);
-  });
+  search.addEventListener("input", render);
+  category.addEventListener("change", render);
+  price.addEventListener("change", render);
 
-  // Clear filters
-  document.getElementById("clearFilters")
-    .addEventListener("click", () => {
-
+  if (clear) {
+    clear.addEventListener("click", () => {
       search.value = "";
       category.value = "all";
       price.value = "all";
-
       render();
-
     });
+  }
 
   render();
-
 }
 
-// Display validation errors
+// 12. Display form errors
 function showError(id, message) {
-
   const element = document.getElementById(id);
 
   if (element) {
     element.textContent = message;
   }
-
 }
 
-// Selling form functionality
+// 13. Sell item functionality
 function initSellForm() {
-
   const form = document.getElementById("sellForm");
 
   if (!form) return;
 
   form.addEventListener("submit", event => {
-
     event.preventDefault();
 
-    // Clear old error messages
     [
       "nameError",
       "categoryError",
@@ -299,7 +294,6 @@ function initSellForm() {
       "phoneError"
     ].forEach(id => showError(id, ""));
 
-    // Collect form information
     const name =
       document.getElementById("itemName").value.trim();
 
@@ -320,118 +314,96 @@ function initSellForm() {
 
     let valid = true;
 
-    // Validate item name
     if (name.length < 2) {
-      showError("nameError",
-        "Enter an item name with at least 2 characters.");
+      showError("nameError", "Enter a valid item name.");
       valid = false;
     }
 
-    // Validate category
     if (!category) {
-      showError("categoryError",
-        "Please select a category.");
+      showError("categoryError", "Select a category.");
       valid = false;
     }
 
-    // Validate price
     if (!Number.isFinite(price) ||
-        price <= 0 ||
-        price > 1000000) {
-
-      showError("priceError",
-        "Enter a valid price.");
-
+        price <= 0 || price > 1000000) {
+      showError("priceError", "Enter a valid price.");
       valid = false;
     }
 
-    // Validate description
     if (description.length < 10) {
-      showError("descriptionError",
-        "Description must be at least 10 characters.");
+      showError(
+        "descriptionError",
+        "Description must have at least 10 characters."
+      );
       valid = false;
     }
 
-    // Validate seller name
     if (seller.length < 2) {
-      showError("sellerError",
-        "Enter your name.");
+      showError("sellerError", "Enter your name.");
       valid = false;
     }
 
-    // Validate Kenyan phone number
-    if (!/^(\+?254|0)?[17]\d{8}$/.test(
-      phone.replace(/[\s-]/g, "")
-    )) {
+    const cleanPhone = phone.replace(/[\s-]/g, "");
 
-      showError("phoneError",
-        "Enter a valid Kenyan mobile number.");
-
+    if (!/^(\+?254|0)?[17]\d{8}$/.test(cleanPhone)) {
+      showError("phoneError", "Enter a valid Kenyan phone number.");
       valid = false;
     }
 
-    // Stop if form is invalid
     if (!valid) return;
 
-    // Create new marketplace item
+    const icons = {
+      "Electronics": "💻",
+      "Books & Notes": "📚",
+      "Furniture": "🪑",
+      "Clothing": "👕",
+      "Hostel Essentials": "🧺"
+    };
+
     const item = {
-
       id: `user-${Date.now()}`,
-
       name,
       category,
       price,
       description,
       seller,
-
-      phone: phone.replace(/[\s-]/g, ""),
-
-      icon:
-        category === "Electronics" ? "💻" :
-        category === "Books & Notes" ? "📚" :
-        category === "Furniture" ? "🪑" :
-        category === "Clothing" ? "👕" :
-        category === "Hostel Essentials" ? "🧺" :
-        "🛍️"
-
+      phone: cleanPhone,
+      icon: icons[category] || "🛍️"
     };
 
-    // Save new listing
     const listings = readStorage(STORAGE_KEYS.listings);
 
     listings.unshift(item);
 
     saveStorage(STORAGE_KEYS.listings, listings);
 
-    // Reset form
     form.reset();
 
-    document.getElementById("formSuccess")
-      .classList.remove("hidden");
+    const success = document.getElementById("formSuccess");
+
+    if (success) {
+      success.classList.remove("hidden");
+    }
 
     window.scrollTo({
       top: 0,
       behavior: "smooth"
     });
-
   });
-
 }
 
-// Wishlist page functionality
+// 14. Wishlist page
 async function initWishlist() {
-
   const grid = document.getElementById("wishlistGrid");
   const empty = document.getElementById("wishlistEmpty");
 
-  try {
+  if (!grid) return;
 
+  try {
     const allItems = await loadAllItems();
 
     function render() {
-
-      const wishlist =
-        readStorage(STORAGE_KEYS.wishlist);
+      const wishlist = readStorage(STORAGE_KEYS.wishlist);
 
       const savedItems = allItems.filter(item =>
         wishlist.includes(item.id)
@@ -441,29 +413,27 @@ async function initWishlist() {
         .map(item => itemCard(item, wishlist))
         .join("");
 
-      empty.classList.toggle(
-        "hidden",
-        savedItems.length !== 0
-      );
+      if (empty) {
+        empty.classList.toggle(
+          "hidden",
+          savedItems.length !== 0
+        );
+      }
 
       attachWishlistButtons(grid, render);
-
     }
 
     render();
 
   } catch (error) {
-
     grid.innerHTML =
-      "<p>Wishlist could not load. Please start a local web server.</p>";
+      `<p>Wishlist could not load: ${escapeHTML(error.message)}</p>`;
 
     console.error(error);
-
   }
-
 }
 
-// Start the application
+// 15. Start the application
 document.addEventListener("DOMContentLoaded", () => {
 
   setupNavigation();
