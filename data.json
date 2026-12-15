@@ -8,7 +8,6 @@ const categories = {
     "Printer", "Webcam", "Microphone", "Router",
     "Memory Card", "Laptop Bag", "Computer Mouse Pad"
   ],
-
   "Books & Notes": [
     "Programming Textbook", "Mathematics Notes",
     "Economics Notes", "Physics Textbook",
@@ -21,7 +20,6 @@ const categories = {
     "Operating Systems Book", "Java Programming Book",
     "Python Programming Book", "Entrepreneurship Notes"
   ],
-
   "Furniture": [
     "Study Desk", "Office Chair", "Bookshelf",
     "Study Table", "Bedside Table", "Wardrobe",
@@ -31,7 +29,6 @@ const categories = {
     "Mattress", "Drawer Cabinet", "Sofa",
     "Small Table", "Study Lamp"
   ],
-
   "Clothing": [
     "Hoodie", "T-Shirt", "Jeans", "Jacket",
     "Sneakers", "Sweater", "Tracksuit", "Shorts",
@@ -40,7 +37,6 @@ const categories = {
     "Cap", "Socks", "Belt", "Raincoat",
     "Sports Jersey", "Slippers"
   ],
-
   "Hostel Essentials": [
     "Floor Mat", "Bedsheet", "Pillow",
     "Laundry Basket", "Water Bottle", "Bucket",
@@ -50,7 +46,6 @@ const categories = {
     "Plate Set", "Spoon Set", "Food Flask",
     "Door Mat", "Storage Box"
   ],
-
   "Other": [
     "Backpack", "Wall Clock", "Umbrella",
     "Sports Bag", "Water Flask", "Football",
@@ -94,18 +89,19 @@ const descriptions = [
 ];
 
 const products = [];
-
 const categoryNames = Object.keys(categories);
 
 for (let i = 1; i <= 500; i++) {
-
   const category =
     categoryNames[(i - 1) % categoryNames.length];
 
   const items = categories[category];
 
   const itemName =
-    items[Math.floor((i - 1) / categoryNames.length) % items.length];
+    items[
+      Math.floor((i - 1) / categoryNames.length) %
+      items.length
+    ];
 
   const seller =
     sellers[(i - 1) % sellers.length];
@@ -118,14 +114,20 @@ for (let i = 1; i <= 500; i++) {
     name: `${itemName} ${i}`,
     category: category,
     price: price,
-    currency: "KSh",
     description:
       descriptions[(i - 1) % descriptions.length],
     seller: seller,
     phone: `07${String(10000000 + i).slice(-8)}`,
     icon: icons[category]
   });
-
 }
 
-console.log(JSON.stringify(products, null, 2));
+// Convert products into JSON
+const jsonData = JSON.stringify(products, null, 2);
+
+// Display JSON in the console
+console.log(jsonData);
+
+// To save automatically when using Node.js:
+// const fs = require("fs");
+// fs.writeFileSync("data.json", jsonData);
