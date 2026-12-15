@@ -1,4 +1,6 @@
 
+const fs = require("fs");
+
 const categories = {
   "Electronics": [
     "Scientific Calculator", "Headphones", "Laptop",
@@ -8,6 +10,7 @@ const categories = {
     "Printer", "Webcam", "Microphone", "Router",
     "Memory Card", "Laptop Bag", "Computer Mouse Pad"
   ],
+
   "Books & Notes": [
     "Programming Textbook", "Mathematics Notes",
     "Economics Notes", "Physics Textbook",
@@ -20,6 +23,7 @@ const categories = {
     "Operating Systems Book", "Java Programming Book",
     "Python Programming Book", "Entrepreneurship Notes"
   ],
+
   "Furniture": [
     "Study Desk", "Office Chair", "Bookshelf",
     "Study Table", "Bedside Table", "Wardrobe",
@@ -29,6 +33,7 @@ const categories = {
     "Mattress", "Drawer Cabinet", "Sofa",
     "Small Table", "Study Lamp"
   ],
+
   "Clothing": [
     "Hoodie", "T-Shirt", "Jeans", "Jacket",
     "Sneakers", "Sweater", "Tracksuit", "Shorts",
@@ -37,6 +42,7 @@ const categories = {
     "Cap", "Socks", "Belt", "Raincoat",
     "Sports Jersey", "Slippers"
   ],
+
   "Hostel Essentials": [
     "Floor Mat", "Bedsheet", "Pillow",
     "Laundry Basket", "Water Bottle", "Bucket",
@@ -46,6 +52,7 @@ const categories = {
     "Plate Set", "Spoon Set", "Food Flask",
     "Door Mat", "Storage Box"
   ],
+
   "Other": [
     "Backpack", "Wall Clock", "Umbrella",
     "Sports Bag", "Water Flask", "Football",
@@ -81,17 +88,14 @@ const descriptions = [
   "Clean item, available for immediate purchase.",
   "Perfect for everyday campus use.",
   "A useful item for students living on campus.",
-  "Excellent value for money.",
-  "Available at an affordable price.",
-  "Ideal for school and everyday activities.",
-  "A great choice for university students.",
-  "Quality item available for purchase."
+  "Excellent value for money."
 ];
 
-const products = [];
 const categoryNames = Object.keys(categories);
+const products = [];
 
 for (let i = 1; i <= 500; i++) {
+
   const category =
     categoryNames[(i - 1) % categoryNames.length];
 
@@ -103,32 +107,23 @@ for (let i = 1; i <= 500; i++) {
       items.length
     ];
 
-  const seller =
-    sellers[(i - 1) % sellers.length];
-
-  const price =
-    200 + ((i * 137) % 4800);
-
   products.push({
     id: `item-${i}`,
     name: `${itemName} ${i}`,
     category: category,
-    price: price,
+    price: 200 + ((i * 137) % 4800),
     description:
       descriptions[(i - 1) % descriptions.length],
-    seller: seller,
+    seller: sellers[(i - 1) % sellers.length],
     phone: `07${String(10000000 + i).slice(-8)}`,
     icon: icons[category]
   });
 }
 
-// Convert products into JSON
-const jsonData = JSON.stringify(products, null, 2);
+fs.writeFileSync(
+  "data.json",
+  JSON.stringify(products, null, 2)
+);
 
-// Display JSON in the console
-console.log(jsonData);
-
-// To save automatically when using Node.js:
-// const fs = require("fs");
-// fs.writeFileSync("data.json", jsonData);
+console.log("Successfully created 500 products!");
     
